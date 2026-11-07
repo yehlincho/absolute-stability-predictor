@@ -1,0 +1,32 @@
+{
+  "selection": "First three ready MGnify input rows with saved seed-1 predictions; not selected by agreement.",
+  "checkpoint": "ESM3dG_weights_1_lora.ckpt",
+  "tolerance_kcal_mol": 1e-05,
+  "reference": "Original author environment CPU float32, batch size 1; independently matched by clean PyPI installation. Earlier GPU batch-context comparison retained separately and not declared passing.",
+  "examples": [
+    {
+      "name": "rocklin_batch2_100004::row0",
+      "structure": "rocklin_batch2_100004.cif",
+      "sequence": "ELKKLQAWFNDPVAKEKRKEFVENFKYVFTTFLKWGKRLVVDGIAKPFNQLINGKTFGEKLQGLGKLVLGLSALTVLL",
+      "expected_off": 4.086815357208252,
+      "expected_sigmoid_on": 4.014463901519775,
+      "sha256": "1d778a8a870df001a3ed1fa6571579bbe7e56fa4e17b611818f6c8622c91ba7f"
+    },
+    {
+      "name": "rocklin_batch2_100267::row1",
+      "structure": "rocklin_batch2_100267.cif",
+      "sequence": "IDKNEVALGKAVVFQEIGDDEEEEYEIVGTAEADPFSGKISNESPIAQALIGRKVGDVVKIPLPMGEIEVKIVDV",
+      "expected_off": 0.7709377408027649,
+      "expected_sigmoid_on": 0.8098160028457642,
+      "sha256": "f0a6c17d517696c353e4ffd1df263f94229eff80a5142da5320a024c76675bc0"
+    },
+    {
+      "name": "rocklin_batch2_101217_mutant2::row2",
+      "structure": "rocklin_batch2_101217_mutant2.cif",
+      "sequence": "QDSYYAEIKNSPMISFRIDLLSNMTDYVGKYYSNKWIMTNLLKFTEDEVNAMKKEITAEKKDPIF",
+      "expected_off": 1.847821831703186,
+      "expected_sigmoid_on": 1.847821831703186,
+      "sha256": "142670737cfc12d74d036e2ef397d6cdb15e4cddbc1688fbefbf4b38c5567335"
+    }
+  ]
+}

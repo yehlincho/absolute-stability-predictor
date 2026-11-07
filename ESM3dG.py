@@ -83,12 +83,16 @@ class ModelWrapper(nn.Module):
         self.base_model = base_model
         self.stability_head = stability_head.to(device)
 
-    def forward(self, sequence_tokens, structure_tokens, structure_coords):
-        # ESM3 Forward pass
+    def forward(self, sequence_tokens, structure_tokens, structure_coords,
+                sequence_id=None):
+        # ESM3 Forward pass. sequence_id marks padding so that attention ignores it.
+        # Without it, a padded batch lets real residues attend to pad positions and a
+        # prediction depends on the other sequences in its batch.
         base_outputs = self.base_model(
-            sequence_tokens=sequence_tokens, 
-            structure_tokens=structure_tokens, 
-            structure_coords=structure_coords
+            sequence_tokens=sequence_tokens,
+            structure_tokens=structure_tokens,
+            structure_coords=structure_coords,
+            sequence_id=sequence_id
         )
         
         features = base_outputs.embeddings  
@@ -111,10 +115,14 @@ class TransferModel(nn.Module):
     def forward(self, batch):
         if not self.ddg_scanning:
             sequence_tokens, structure_tokens, coordinates_tokens, mask = tied_featurize(batch, self.device)
+            # Padding positions carry sequence pad token 1. Marking them keeps a batched
+            # prediction identical to scoring the same protein on its own.
+            sequence_id = torch.where(sequence_tokens == 1, -1, 0)
             stability_output = self.esm3_stability_model(
-                sequence_tokens=sequence_tokens, 
-                structure_tokens=structure_tokens, 
-                structure_coords=coordinates_tokens
+                sequence_tokens=sequence_tokens,
+                structure_tokens=structure_tokens,
+                structure_coords=coordinates_tokens,
+                sequence_id=sequence_id
             )
             dg = stability_output.squeeze(-1)
             scaled_dg = self.output_scaling(dg)
@@ -139,10 +147,14 @@ class TransferModel(nn.Module):
             
             # WT Pass
             sequence_tokens, structure_tokens, coordinates_tokens, mask = tied_featurize(batch, self.device)
+            # Padding positions carry sequence pad token 1. Marking them keeps a batched
+            # prediction identical to scoring the same protein on its own.
+            sequence_id = torch.where(sequence_tokens == 1, -1, 0)
             stability_output = self.esm3_stability_model(
-                sequence_tokens=sequence_tokens, 
-                structure_tokens=structure_tokens, 
-                structure_coords=coordinates_tokens
+                sequence_tokens=sequence_tokens,
+                structure_tokens=structure_tokens,
+                structure_coords=coordinates_tokens,
+                sequence_id=sequence_id
             )
             dg_wt = stability_output.squeeze(-1)
             dg_scaled_wt = self.output_scaling(dg_wt)
@@ -161,10 +173,14 @@ class TransferModel(nn.Module):
                     mut_batch.append(item)
 
                 sequence_tokens, structure_tokens, coordinates_tokens, mask = tied_featurize(mut_batch, self.device)
+                # Padding positions carry sequence pad token 1. Marking them keeps a batched
+                # prediction identical to scoring the same protein on its own.
+                sequence_id = torch.where(sequence_tokens == 1, -1, 0)
                 stability_output = self.esm3_stability_model(
                     sequence_tokens=sequence_tokens,
                     structure_tokens=structure_tokens,
-                    structure_coords=coordinates_tokens
+                    structure_coords=coordinates_tokens,
+                    sequence_id=sequence_id
                 )
                 dg_mut = stability_output.squeeze(-1)
                 dg_scaled_mut = self.output_scaling(dg_mut)

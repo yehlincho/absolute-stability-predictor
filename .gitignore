@@ -72,3 +72,15 @@ Thumbs.db
 notebooks/1lci_analysis.ipynb
 notebooks/3L1X_Mutational_Scanning.ipynb
 notebooks/benorr_results_analysis.ipynb
+
+# Confidential peer-review material. Never publish: contains the unpublished
+# manuscript, verbatim referee reports, rebuttal drafts and internal author notes.
+review/
+Paper Writing.docx
+
+# Local experiment scratch, not part of the released package
+binding_finetune/
+nanobody/
+foldseek_tmp/
+training/
+training.zip
