@@ -1,0 +1,28 @@
+{
+  "reference": "Independent original-author-environment CPU float32 forward on releasedSaProtseed1; settings in original.json.",
+  "reference_sha256": "19c9a7fb86ffdf364142917b1571578f54a0bb0dbc98381b18c2bdb35ee62082",
+  "tolerance": 1e-06,
+  "rows": [
+    {
+      "name": "rocklin_batch2_100004::row0",
+      "structure_sha256": "1d778a8a870df001a3ed1fa6571579bbe7e56fa4e17b611818f6c8622c91ba7f",
+      "combined_sequence_sha256": "4f770621def291fe7c246d7911922b3b60385e8a9d9b55700f495a06dd28d93b",
+      "off": 4.762831687927246,
+      "on": 3.71262526512146
+    },
+    {
+      "name": "rocklin_batch2_100267::row1",
+      "structure_sha256": "f0a6c17d517696c353e4ffd1df263f94229eff80a5142da5320a024c76675bc0",
+      "combined_sequence_sha256": "2490990a0b475eda634dcf547a6e16b0d7d345adefd3599729108c2c34e8927b",
+      "off": 1.1103637218475342,
+      "on": 1.14816153049469
+    },
+    {
+      "name": "rocklin_batch2_101217_mutant2::row2",
+      "structure_sha256": "142670737cfc12d74d036e2ef397d6cdb15e4cddbc1688fbefbf4b38c5567335",
+      "combined_sequence_sha256": "df37e14c0fb30f0838b573501a5b1208143a244daa1595a4e2861413e53f65d2",
+      "off": 1.6239838600158691,
+      "on": 1.6143029928207397
+    }
+  ]
+}

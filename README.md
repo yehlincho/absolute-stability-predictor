@@ -17,53 +17,31 @@ Both models are fine-tuned on a combined dataset of experimental ΔG and ΔΔG m
 
 Augmented variants (`*_augmented_*.ckpt`) are trained with additional data augmentation.
 
+## Choosing a model
+
+| Task | Starting point |
+|---|---|
+| Small-domain ΔG and mutation ΔΔG | Base ESM3ΔG or SaProtΔG |
+| Insertions and deletions | Base ESM3ΔG or SaProtΔG |
+| Designed proteins and binder ranking | Base ESM3ΔG |
+| Absolute ΔG for larger proteins | Consider augmented ESM3ΔG. |
+
+Sigmoid is off by default. With it on, the model transforms each residue score before averaging.
+
 ## Installation
 
-> **Important:** Install PyTorch with the correct CUDA version for your driver **before** installing this package. If you install the package first, pip may pull in a PyTorch build incompatible with your GPU driver.
-
-### Step 1 — Create a conda environment
+The commands below were tested on Linux with Python 3.10 and CPU PyTorch. For GPU use, choose PyTorch 2.3.1 wheels compatible with your CUDA driver.
 
 ```bash
-conda create -n stability python=3.12 -y
+conda create -n stability python=3.10 -y
 conda activate stability
-```
-
-### Step 2 — Install PyTorch (match your CUDA driver)
-
-Check your driver's maximum supported CUDA version with `nvidia-smi`, then install the matching wheel:
-
-```bash
-# CUDA 12.4 (driver >= 550.x)
-pip install torch --index-url https://download.pytorch.org/whl/cu124
-
-# CUDA 12.1 (driver >= 530.x)
-pip install torch --index-url https://download.pytorch.org/whl/cu121
-```
-
-Verify CUDA is available before continuing:
-```bash
-python -c "import torch; print(torch.cuda.is_available(), torch.version.cuda)"
-# Should print: True 12.4  (or whichever version you installed)
-```
-
-### Step 3 — Install this package
-
-```bash
-pip install git+https://github.com/yehlincho/absolute-stability-predictor.git
-```
-
-Or from source:
-
-```bash
 git clone https://github.com/yehlincho/absolute-stability-predictor.git
 cd absolute-stability-predictor
-pip install -e .
+python -m pip install . --extra-index-url https://download.pytorch.org/whl/cpu
+python -m pip check
 ```
 
-**ESM3** must be installed separately from [EvolutionaryScale](https://github.com/evolutionaryScale/esm):
-```bash
-pip install git+https://github.com/evolutionaryScale/esm.git
-```
+The package pins ESM 3.0.1 and Biotite 0.41.2.
 
 > **ESM3 is a gated model.** Before loading it you must:
 > 1. Accept the license at [huggingface.co/EvolutionaryScale/esm3-sm-open-v1](https://huggingface.co/EvolutionaryScale/esm3-sm-open-v1)
@@ -81,6 +59,17 @@ bash download_weights.sh --token hf_xxx     # supply token explicitly
 
 Weights are also available directly on Hugging Face: [Yehlin/absolute-stability](https://huggingface.co/Yehlin/absolute-stability)
 
+## CPU self-checks
+
+After downloading the weights, run:
+
+```bash
+python examples/self_check.py --checkpoint /path/to/ESM3dG_weights_1_lora.ckpt
+python examples/self_check_saprot.py --checkpoint /path/to/SaProtdG_weights_1_lora.ckpt --foldseek /path/to/foldseek
+```
+
+Each script checks three supplied structures against expected CPU predictions with the sigmoid off and on.
+
 ## Quick Start
 
 ### ESM3ΔG
@@ -88,19 +77,12 @@ Weights are also available directly on Hugging Face: [Yehlin/absolute-stability]
 ```python
 from ESM3dG import ESM3dG, ESM3dG_predict
 
-# Augmented ensemble (recommended)
+# Base ensemble
 WEIGHTS = [
-    "esm3dg_weights/ESM3dG_weights_augmented_1_lora.ckpt",
-    "esm3dg_weights/ESM3dG_weights_augmented_2_lora.ckpt",
-    "esm3dg_weights/ESM3dG_weights_augmented_3_lora.ckpt",
+    "esm3dg_weights/ESM3dG_weights_1_lora.ckpt",
+    "esm3dg_weights/ESM3dG_weights_2_lora.ckpt",
+    "esm3dg_weights/ESM3dG_weights_3_lora.ckpt",
 ]
-
-# Non-augmented ensemble
-# WEIGHTS = [
-#     "esm3dg_weights/ESM3dG_weights_1_lora.ckpt",
-#     "esm3dg_weights/ESM3dG_weights_2_lora.ckpt",
-#     "esm3dg_weights/ESM3dG_weights_3_lora.ckpt",
-# ]
 
 models = [ESM3dG(w) for w in WEIGHTS]
 preds = [ESM3dG_predict(m, "examples/nanobody_1zvh.cif", "A")[1][0] for m in models]
@@ -113,19 +95,12 @@ print(f"Ensemble ΔG: {ensemble_avg:.2f} kcal/mol")
 ```python
 from SaProtdG import SaProtdG, SaProtdG_predict
 
-# Augmented ensemble (recommended)
+# Base ensemble
 WEIGHTS = [
-    "saprotdg_weights/SaProtdG_weights_augmented_1_lora.ckpt",
-    "saprotdg_weights/SaProtdG_weights_augmented_2_lora.ckpt",
-    "saprotdg_weights/SaProtdG_weights_augmented_3_lora.ckpt",
+    "saprotdg_weights/SaProtdG_weights_1_lora.ckpt",
+    "saprotdg_weights/SaProtdG_weights_2_lora.ckpt",
+    "saprotdg_weights/SaProtdG_weights_3_lora.ckpt",
 ]
-
-# Non-augmented ensemble
-# WEIGHTS = [
-#     "saprotdg_weights/SaProtdG_weights_1_lora.ckpt",
-#     "saprotdg_weights/SaProtdG_weights_2_lora.ckpt",
-#     "saprotdg_weights/SaProtdG_weights_3_lora.ckpt",
-# ]
 
 models = [SaProtdG(w) for w in WEIGHTS]
 preds = [SaProtdG_predict(m, "examples/nanobody_1zvh.cif", "A")[1][0] for m in models]

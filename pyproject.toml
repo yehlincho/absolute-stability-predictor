@@ -4,24 +4,27 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "absolute-stability-predictor"
-version = "0.1.0"
+version = "0.1.1rc1"
 description = "Predict protein absolute stability (ΔG) with fine-tuned ESM3 and SaProt models"
 readme = "README.md"
 license = { text = "MIT" }
-requires-python = ">=3.9"
+requires-python = ">=3.10,<3.12"
 dependencies = [
-    "torch>=2.0.0",
-    "transformers>=4.40.0,<5.0.0",
-    "peft>=0.10.0",
-    "gemmi>=0.6.0",
-    "huggingface-hub>=0.22.0",
-    "numpy>=1.24.0,<2.0",
+    "torch==2.3.1",
+    "torchvision==0.18.1",
+    "torchtext==0.18.0",
+    "esm==3.0.1",
+    "transformers==4.42.3",
+    "peft==0.11.1",
+    "gemmi==0.6.6",
+    "huggingface-hub==0.23.4",
+    "numpy==1.26.4",
     "biopython>=1.81",
     "tqdm>=4.65.0",
     # ESM3 dependencies
     "attrs>=23.0.0",
     "einops",
-    "biotite>=0.36.1,<0.40.0",
+    "biotite==0.41.2",
     "msgpack-numpy",
     "scikit-learn",
     "brotli",
@@ -34,11 +37,8 @@ dependencies = [
 Homepage = "https://github.com/yehlincho/absolute-stability-predictor"
 Repository = "https://github.com/yehlincho/absolute-stability-predictor"
 
-[project.scripts]
-run-paper-examples = "scripts.run_paper_examples:main"
-
 [tool.setuptools]
 py-modules = ["ESM3dG", "SaProtdG", "model_utils"]
 
 [tool.setuptools.packages.find]
-include = ["utils*", "scripts*"]
+include = ["utils*"]
