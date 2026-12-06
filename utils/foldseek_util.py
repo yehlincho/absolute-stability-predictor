@@ -1,3 +1,4 @@
+import shutil
 import os
 import platform
 import stat
@@ -29,7 +30,7 @@ def _auto_download_foldseek(dest: str) -> None:
         with tarfile.open(archive) as tar:
             tar.extractall(tmp)
         src = os.path.join(tmp, "foldseek", "bin", "foldseek")
-        os.replace(src, dest)
+        shutil.move(src, dest)
     os.chmod(dest, os.stat(dest).st_mode | stat.S_IEXEC | stat.S_IXGRP | stat.S_IXOTH)
     print(f"Foldseek saved to {dest}")
 
